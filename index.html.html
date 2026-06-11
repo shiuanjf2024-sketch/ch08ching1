@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>晴晴的數學大冒險</title>
+    <style>
+        :root {
+            --primary: #ffb7b2;
+            --secondary: #b5ead7;
+            --background: #fbfbf7;
+            --text: #4a4a4a;
+            --accent: #ffdac1;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: "Chalkboard SE", "Microsoft JhengHei", sans-serif;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--background);
+            background-image: radial-gradient(#e2f0cb 2px, transparent 2px);
+            background-size: 32px 32px;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #ff8b94;
+            font-size: 1.8rem;
+            text-shadow: 2px 2px var(--white);
+        }
+
+        #game-container {
+            background: var(--white);
+            border: 6px solid var(--primary);
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: var(--accent);
+            padding: 10px 20px;
+            border-radius: 15px;
+        }
+
+        .instruction-box {
+            background: #fff0f5;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            border-left: 8px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .unicorn-avatar { font-size: 3rem; }
+
+        .workspace {
+            background: #fafafa;
+            border: 3px dashed #d3d3d3;
+            border-radius: 20px;
+            padding: 20px;
+            min-height: 280px;
+            margin-bottom: 20px;
+        }
+
+        .split-layout {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .block-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255,255,255,0.9);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            min-width: 140px;
+        }
+
+        .column-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .grid-area {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            max-width: 150px;
+            justify-content: center;
+            min-height: 60px;
+        }
+
+        /* ================= 🌸 擬真圖片效果 (CSS 繪製) 🌸 ================= */
+        
+        /* 1. 擬真 10 元硬幣 */
+        .real-coin-10 {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #f39c12, #f1c40f, #f39c12);
+            border: 3px dashed #d35400;
+            border-radius: 50%;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2), inset -2px -2px 4px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #d35400;
+            position: relative;
+        }
+        .real-coin-10::before {
+            content: '';
+            position: absolute;
+            width: 36px; height: 36px;
+            border: 1px solid rgba(211, 84, 0, 0.4);
+            border-radius: 50%;
+        }
+
+        /* 2. 擬真 1 元硬幣 */
+        .real-coin-1 {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #d35400, #e67e22, #d35400);
+            border: 2px solid #a04000;
+            border-radius: 50%;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.2), inset -1px -1px 3px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #ffffff;
+            cursor: pointer;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* 3. 擬真橘色十元積木條 */
+        .real-block-10 {
+            width: 24px;
+            height: 96px;
+            background: #e67e22;
+            border: 2px solid #d35400;
+            border-radius: 4px;
+            box-shadow: inset 0 0 0 2px #f39c12, 2px 2px 4px rgba(0,0,0,0.15);
+            background-image: linear-gradient(#d35400 2px, transparent 2px);
+            background-size: 100% 9.6px; /* 模擬十個格子 */
+            position: relative;
+        }
+
+        /* 4. 擬真白色一元積木方塊 */
+        .real-block-1 {
+            width: 20px;
+            height: 20px;
+            background: #ffffff;
+            border: 2px solid #bdc3c7;
+            border-radius: 3px;
+            box-shadow: inset -2px -2px 0px #ecf0f1, 2px 2px 3px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        /* ================================================================= */
+
+        .target-box {
+            border: 4px dashed #ffb7b2;
+            background: #fff5f5;
+            border-radius: 20px;
+            width: 180px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        .target-box.highlight { background: #e2f0cb; border-color: #b5ead7; }
+        .box-icon { font-size: 3.5rem; margin-bottom: 5px; }
+
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .btn-action {
+            background: #ff8b94;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 18px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d96e76;
+            font-weight: bold;
+        }
+        .btn-action:active { transform: translateY(2px); box-shadow: 0 2px 0 #d96e76; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-option {
+            background: white;
+            border: 4px solid var(--secondary);
+            border-radius: 20px;
+            padding: 15px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--secondary);
+        }
+
+        .feedback {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 6rem;
+            z-index: 100;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+        .feedback.show { transform: translate(-50%, -50%) scale(1); }
+        #summary-screen { display: none; text-align: center; padding: 30px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🦄 晴晴的數學大冒險 🌳</h1>
+    </header>
+
+    <div id="game-container">
+        <div id="quiz-screen">
+            <div class="status-bar">
+                <span id="progress-text">關卡：1 / 3</span>
+                <span id="score-text">分數：0</span>
+            </div>
+
+            <div class="instruction-box">
+                <div class="unicorn-avatar">🦄</div>
+                <div id="question-text">準備關卡中...</div>
+            </div>
+
+            <div class="workspace" id="main-workspace"></div>
+            <div id="interaction-area"></div>
+        </div>
+
+        <div id="summary-screen">
+            <h2 style="font-size: 2.5rem; color: #ff8b94; margin-bottom: 15px;">🎉 恭喜你完成金幣與積木挑戰！ 🎉</h2>
+            <p style="font-size: 1.5rem;" id="final-score">得分：100</p>
+            <div style="font-size: 5rem; margin: 20px 0;">👑💰🦄✨</div>
+            <button class="btn-action" onclick="restartGame()" style="font-size: 1.5rem; padding: 15px 40px;">再玩一次</button>
+        </div>
+    </div>
+
+    <div class="feedback" id="feedback-layer">⭕</div>
+
+    <script>
+        const levels = [
+            {
+                type: "coin_drop", // 題型 1：擬真1元與10元硬幣操作
+                story: "小志的存錢筒裡原本有32元（3個十元和2個一元），他又放進去了8元（8個一元硬幣）。請點擊右邊的「1元硬幣」放進左邊的存錢筒吧！",
+                ans: 40
+            },
+            {
+                type: "block_shop", // 題型 2：擬真橘色積木與白色積木排列
+                story: "農夫到種子店買了一包25元的種子和一個3元的紙袋。請點擊下方按鈕，在桌面上「排好25元和3元」的對應積木數量吧！",
+                ans: 28
+            },
+            {
+                type: "block_minus", // 題型 3：擬真積木消去法
+                story: "大象伯伯的冰店有28枝冰棒（2條十元積木、8個一元積木）。賣出4枝，請點擊「點選消去4個白色一元積木」，數數看還剩多少？",
+                ans: 24
+            }
+        ];
+
+        let currentLevelIndex = 0;
+        let score = 0;
+        let droppedCount = 0;
+        let userTens = 0; let userOnes = 0;
+        let removedCount = 0;
+
+        function initGame() {
+            currentLevelIndex = 0; score = 0;
+            document.getElementById('quiz-screen').style.display = 'block';
+            document.getElementById('summary-screen').style.display = 'none';
+            loadLevel();
+        }
+
+        function loadLevel() {
+            const level = levels[currentLevelIndex];
+            document.getElementById('progress-text').innerText = `關卡：${currentLevelIndex + 1} / ${levels.length}`;
+            document.getElementById('score-text').innerText = `分數：${score}`;
+            document.getElementById('question-text').innerText = level.story;
+
+            const ws = document.getElementById('main-workspace');
+            const inter = document.getElementById('interaction-area');
+            ws.innerHTML = ''; inter.innerHTML = '';
+
+            if (level.type === "coin_drop") {
+                droppedCount = 0;
+                ws.innerHTML = `
+                    <div class="split-layout">
+                        <div class="target-box" id="bank-box">
+                            <div class="box-icon">🐷</div>
+                            <div style="font-weight:bold; color:#d35400; margin-bottom:5px;">存錢筒 (已有32元)</div>
+                            <div style="display:flex; gap:3px; margin-bottom:8px;">
+                                <div class="real-coin-10">10</div><div class="real-coin-10">10</div><div class="real-coin-10">10</div>
+                            </div>
+                            <div id="drop-status" style="font-size:0.9rem; color:#666;">再放進：0 / 8 個</div>
+                        </div>
+                        <div style="font-size:2rem; font-weight:bold; color:#ccc;">←</div>
+                        <div class="block-column">
+                            <div class="column-title">要放進的 8元</div>
+                            <div class="grid-area" id="coins-pool"></div>
+                        </div>
+                    </div>
+                `;
+                const pool = document.getElementById('coins-pool');
+                for(let i=0; i<8; i++) {
+                    const coin = document.createElement('div');
+                    coin.className = 'real-coin-1';
+                    coin.innerText = '1';
+                    coin.onclick = function() {
+                        this.style.visibility = 'hidden';
+                        droppedCount++;
+                        document.getElementById('drop-status').innerText = `再放進：${droppedCount} / 8 個`;
+                        if(droppedCount === 8) {
+                            document.getElementById('bank-box').classList.add('highlight');
+                            askCoinAnswer(level.ans);
+                        }
+                    };
+                    pool.appendChild(coin);
+                }
+            } 
+            
+            else if (level.type === "block_shop") {
+                userTens = 0; userOnes = 0;
+                ws.innerHTML = `
+                    <div style="text-align:center; font-weight:bold; margin-bottom:12px; color:#e67e22;">🌱 種子 25元（2個十，5個一） ＋ 紙袋 3元（3個一）</div>
+                    <div class="split-layout">
+                        <div class="block-column"><div class="column-title">橘色十元條 (${userTens})</div><div class="grid-area" id="tens-area"></div></div>
+                        <div class="block-column"><div class="column-title">白色一元方塊 (${userOnes})</div><div class="grid-area" id="ones-area"></div></div>
+                    </div>
+                `;
+                inter.innerHTML = `
+                    <div class="action-bar" style="margin-bottom:15px;">
+                        <button class="btn-action" style="background:#e67e22; box-shadow:0 4px 0 #d35400;" onclick="addRealBlock('ten')">＋ 擺放橘色十元條</button>
+                        <button class="btn-action" style="background:#ffffff; color:#333; box-shadow:0 4px 0 #bdc3c7;" onclick="addRealBlock('one')">＋ 擺放白色一元塊</button>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn-action" onclick="checkBlocksResult(${level.ans})">我排好了，看答案！</button>
+                    </div>
+                `;
+            } 
+            
+            else if (level.type === "block_minus") {
+                removedCount = 0;
+                ws.innerHTML = `
+                    <div class="split-layout">
+                        <div class="block-column">
+                            <div class="column-title">冰箱裡的冰棒 (28枝)</div>
+                            <div style="display:flex; gap:15px; align-items:center;">
+                                <div class="real-block-10"></div><div class="real-block-10"></div>
+                                <div class="grid-area" id="minus-ones-pool"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                const pool = document.getElementById('minus-ones-pool');
+                for(let i=0; i<8; i++) {
+                    const b = document.createElement('div');
+                    b.className = 'real-block-1';
+                    b.onclick = function() {
+                        if(!this.classList.contains('faded') && removedCount < 4) {
+                            this.classList.add('faded');
+                            this.style.opacity = '0.15';
+                            removedCount++;
+                            if(removedCount === 4) {
+                                askMinusAnswer(level.ans);
+                            }
+                        }
+                    };
+                    pool.appendChild(b);
+                }
+                inter.innerHTML = `<p style="text-align:center; font-weight:bold; color:#ff8b94;">請在上方點選消去 4 個白色方塊...</p>`;
+            }
+        }
+
+        function addRealBlock(type) {
+            if(type === 'ten') {
+                userTens++;
+                document.getElementById('tens-area').innerHTML += `<div class="real-block-10"></div>`;
+            } else {
+                userOnes++;
+                document.getElementById('ones-area').innerHTML += `<div class="real-block-11 real-block-1"></div>`;
+            }
+        }
+
+        function checkBlocksResult(correctAns) {
+            const sum = (userTens * 10) + userOnes;
+            if (sum !== correctAns) {
+                alert(`數量好像不對喔！一共需要 ${correctAns} 元，請再數數看重排。`);
+                loadLevel();
+                return;
+            }
+            const inter = document.getElementById('interaction-area');
+            inter.innerHTML = `
+                <p style="text-align:center; font-size:1.2rem; margin-bottom:10px; font-weight:bold;">擺放正確！算算看，農夫一共要付多少元？</p>
+                <div class="options-grid">
+                    <button class="btn-option" onclick="checkFinalValue(25, ${correctAns})">25 元</button>
+                    <button class="btn-option" onclick="checkFinalValue(${correctAns}, ${correctAns})">${correctAns} 元</button>
+                    <button class="btn-option" onclick="checkFinalValue(38, ${correctAns})">38 元</button>
+                </div>
+            `;
+        }
+
+        function askCoinAnswer(correctAns) {
+            const inter = document.getElementById('interaction-area');
+            inter.innerHTML = `
+                <p style="text-align:center; font-size:1.2rem; margin-bottom:10px; font-weight:bold;">太厲害了！滿十進位了！現在存錢筒裡一共有幾元？</p>
+                <div class="options-grid">
+                    <button class="btn-option" onclick="checkFinalValue(38, ${correctAns})">38 元</button>
+                    <button class="btn-option" onclick="checkFinalValue(${correctAns}, ${correctAns})">${correctAns} 元</button>
+                    <button class="btn-option" onclick="checkFinalValue(42, ${correctAns})">42 元</button>
+                </div>
+            `;
+        }
+
+        function askMinusAnswer(correctAns) {
+            const inter = document.getElementById('interaction-area');
+            inter.innerHTML = `
+                <p style="text-align:center; font-size:1.2rem; margin-bottom:10px; font-weight:bold;">拿走了4個一！數數看，現在還剩下多少枝冰棒？</p>
+                <div class="options-grid">
+                    <button class="btn-option" onclick="checkFinalValue(${correctAns}, ${correctAns})">${correctAns} 枝</button>
+                    <button class="btn-option" onclick="checkFinalValue(22, ${correctAns})">22 枝</button>
+                    <button class="btn-option" onclick="checkFinalValue(20, ${correctAns})">20 枝</button>
+                </div>
+            `;
+        }
+
+        function checkFinalValue(selected, correct) {
+            const fb = document.getElementById('feedback-layer');
+            const isCorrect = (selected === correct);
+            fb.innerText = isCorrect ? '⭕' : '❌';
+            fb.style.color = isCorrect ? '#2ecc71' : '#e74c3c';
+            fb.classList.add('show');
+
+            if(isCorrect) score += 33;
+
+            setTimeout(() => {
+                fb.classList.remove('show');
+                currentLevelIndex++;
+                if(currentLevelIndex < levels.length) {
+                    loadLevel();
+                } else {
+                    document.getElementById('quiz-screen').style.display = 'none';
+                    document.getElementById('summary-screen').style.display = 'block';
+                    document.getElementById('final-score').innerText = `大成功！總得分：${score + 1} 分！`;
+                }
+            }, 1000);
+        }
+
+        function restartGame() { initGame(); }
+        window.onload = initGame;
+    </script>
+</body>
+</html>
